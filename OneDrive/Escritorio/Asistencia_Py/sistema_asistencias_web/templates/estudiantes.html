@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Estudiantes{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">
+    <i class="fas fa-users"></i> Gestión de Estudiantes
+    <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal" data-bs-target="#addModal">
+        <i class="fas fa-plus"></i> Nuevo Estudiante
+    </button>
+</h2>
+
+<!-- Tabla de Estudiantes -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Matrícula</th>
+                        <th>Email</th>
+                        <th>Programa</th>
+                        <th>Semestre</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for estudiante in estudiantes %}
+                    <tr>
+                        <td>{{ estudiante[0] }}</td>
+                        <td>{{ estudiante[1] }}</td>
+                        <td>{{ estudiante[2] }}</td>
+                        <td>{{ estudiante[3] }}</td>
+                        <td>{{ estudiante[4] }}</td> <!-- Nombre del programa -->
+                        <td>{{ estudiante[5] }}</td>
+                        <td>
+                            <button class="btn btn-sm btn-warning" onclick="editEstudiante({{ estudiante[0] }})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="confirmDelete({{ estudiante[0] }})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">
+                            No hay estudiantes registrados
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Agregar Estudiante -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-user-plus"></i> Nuevo Estudiante</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('add_estudiante') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="nombre" class="form-label">Nombre Completo</label>
+                        <input type="text" class="form-control" id="nombre" name="nombre" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="matricula" class="form-label">Matrícula</label>
+                        <input type="text" class="form-control" id="matricula" name="matricula" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                    
+                    <!-- DESPLEGABLE DE FACULTAD -->
+                    <div class="mb-3">
+                        <label for="facultad" class="form-label">Facultad</label>
+                        <select class="form-select" id="facultad" name="facultad_id" required onchange="cargarProgramas()">
+                            <option value="">Seleccione una facultad</option>
+                            {% for facultad in facultades %}
+                            <option value="{{ facultad[0] }}">{{ facultad[1] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- DESPLEGABLE DE PROGRAMA (se carga según la facultad seleccionada) -->
+                    <div class="mb-3">
+                        <label for="programa" class="form-label">Programa</label>
+                        <select class="form-select" id="programa" name="programa_id" required>
+                            <option value="">Primero seleccione una facultad</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="semestre" class="form-label">Semestre</label>
+                        <select class="form-select" id="semestre" name="semestre_actual" required>
+                            <option value="">Seleccione semestre</option>
+                            <option value="1">I Semestre</option>
+                            <option value="2">II Semestre</option>
+                            <option value="3">III Semestre</option>
+                            <option value="4">IV Semestre</option>
+                            <option value="5">V Semestre</option>
+                            <option value="6">VI Semestre</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript para cargar programas dinámicamente -->
+<script>
+function cargarProgramas() {
+    var facultadId = document.getElementById('facultad').value;
+    var programaSelect = document.getElementById('programa');
+    
+    // Limpiar opciones actuales
+    programaSelect.innerHTML = '<option value="">Cargando programas...</option>';
+    
+    if (facultadId) {
+        // Llamar al endpoint que devuelve los programas de esa facultad
+        fetch('/get_programas/' + facultadId)
+            .then(response => response.json())
+            .then(data => {
+                programaSelect.innerHTML = '<option value="">Seleccione un programa</option>';
+                data.forEach(programa => {
+                    programaSelect.innerHTML += `<option value="${programa.id}">${programa.nombre}</option>`;
+                });
+            });
+    } else {
+        programaSelect.innerHTML = '<option value="">Primero seleccione una facultad</option>';
+    }
+}
+</script>
+{% endblock %}

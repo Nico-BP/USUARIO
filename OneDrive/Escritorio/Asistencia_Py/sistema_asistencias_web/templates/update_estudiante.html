@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Actualizar Estudiante{% endblock %}
+
+{% block content %}
+
+<h2>Actualizar Estudiante</h2>
+
+<form method="POST">
+
+    <div class="mb-3">
+        <label class="form-label">Nombre</label>
+        <input type="text" class="form-control" name="nombre" value="{{ estudiante[0] }}" required>
+    </div>
+
+<div class="mb-3">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-control" name="email" value="{{ estudiante[1] }}" required>
+    </div>
+    <button type="submit" class="btn btn-primary">
+        Actualizar
+    </button>
+
+    <a href="{{ url_for('estudiantes') }}" class="btn btn-secondary">
+        Cancelar
+    </a>
+
+</form>
+
+{% endblock %}

@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Tomar Asistencia{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">
+    <i class="fas fa-clipboard-list"></i> Tomar Asistencia
+</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4">
+                <label class="form-label">Facultad</label>
+                <select class="form-select" id="facultad" onchange="cargarProgramas()">
+                    <option value="">Seleccione facultad</option>
+                    {% for facultad in facultades %}
+                    <option value="{{ facultad[0] }}">{{ facultad[1] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Programa</label>
+                <select class="form-select" id="programa" onchange="cargarAsignaturas()">
+                    <option value="">Primero seleccione facultad</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Asignatura</label>
+                <select class="form-select" id="asignatura" onchange="cargarEstudiantes()">
+                    <option value="">Primero seleccione programa</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="row mt-3">
+            <div class="col-md-4">
+                <label class="form-label">Fecha</label>
+                <input type="date" class="form-control" id="fecha" value="{{ fecha_hoy }}">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla de estudiantes para marcar asistencia -->
+<div class="card" id="tabla-asistencia" style="display: none;">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="fas fa-users"></i> Lista de Estudiantes</h5>
+    </div>
+    <div class="card-body">
+        <form id="form-asistencia" method="POST" action="{{ url_for('guardar_asistencia') }}">
+            <input type="hidden" name="asignatura_id" id="hidden_asignatura">
+            <input type="hidden" name="fecha" id="hidden_fecha">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Matrícula</th>
+                            <th>Nombre Estudiante</th>
+                            <th>Semestre</th>
+                            <th>Asistencia</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-estudiantes">
+                        <!-- Se carga dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+            <button type="submit" class="btn btn-success">
+                <i class="fas fa-save"></i> Guardar Asistencias
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+function cargarProgramas() {
+    var facultadId = document.getElementById('facultad').value;
+    var programaSelect = document.getElementById('programa');
+    var asignaturaSelect = document.getElementById('asignatura');
+    
+    programaSelect.innerHTML = '<option value="">Cargando programas...</option>';
+    asignaturaSelect.innerHTML = '<option value="">Primero seleccione programa</option>';
+    document.getElementById('tabla-asistencia').style.display = 'none';
+    
+    if (facultadId) {
+        fetch('/get_programas/' + facultadId)
+            .then(response => response.json())
+            .then(data => {
+                programaSelect.innerHTML = '<option value="">Seleccione un programa</option>';
+                data.forEach(programa => {
+                    programaSelect.innerHTML += `<option value="${programa.id}">${programa.nombre}</option>`;
+                });
+            });
+    }
+}
+
+function cargarAsignaturas() {
+    var programaId = document.getElementById('programa').value;
+    var asignaturaSelect = document.getElementById('asignatura');
+    
+    asignaturaSelect.innerHTML = '<option value="">Cargando asignaturas...</option>';
+    document.getElementById('tabla-asistencia').style.display = 'none';
+    
+    if (programaId) {
+        fetch('/get_asignaturas/' + programaId)
+            .then(response => response.json())
+            .then(data => {
+                asignaturaSelect.innerHTML = '<option value="">Seleccione una asignatura</option>';
+                data.forEach(asignatura => {
+                    asignaturaSelect.innerHTML += `<option value="${asignatura.id}">${asignatura.nombre} (Semestre ${asignatura.semestre})</option>`;
+                });
+            });
+    }
+}
+
+function cargarEstudiantes() {
+    var asignaturaId = document.getElementById('asignatura').value;
+    var fecha = document.getElementById('fecha').value;
+    
+    if (asignaturaId && fecha) {
+        document.getElementById('hidden_asignatura').value = asignaturaId;
+        document.getElementById('hidden_fecha').value = fecha;
+        
+        fetch('/get_estudiantes_asignatura/' + asignaturaId)
+            .then(response => response.json())
+            .then(data => {
+                var tbody = document.getElementById('lista-estudiantes');
+                tbody.innerHTML = '';
+                
+                data.forEach((estudiante, index) => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${index + 1}</td>
+                            <td>${estudiante.matricula}</td>
+                            <td>${estudiante.nombre}</td>
+                            <td>${estudiante.semestre}</td>
+                            <td>
+                                <select class="form-select form-select-sm" name="estado_${estudiante.id}">
+                                    <option value="presente" selected> Presente</option>
+                                    <option value="ausente"> Ausente</option>
+                                    <option value="justificado"> Justificado</option>
+                                </select>
+                                <input type="hidden" name="estudiante_id" value="${estudiante.id}">
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                document.getElementById('tabla-asistencia').style.display = 'block';
+            });
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Iniciar Sesión{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white text-center">
+                <h4><i class="fas fa-sign-in-alt"></i> Iniciar Sesión</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="correo" class="form-label">Correo Electrónico</label>
+                        <input type="email" class="form-control" id="correo" name="correo" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Contraseña</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <div class="mb-3">
+    <label for="clave_admin" class="form-label">Clave Administrador (solo admins)</label>
+    <input type="password" class="form-control" id="clave_admin" name="clave_admin">
+</div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-arrow-right"></i> Ingresar
+                    </button>
+                </form>
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('register') }}">¿No tienes cuenta? Regístrate</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
